@@ -1,0 +1,14 @@
+# Local only: downloaded media, crawl reports and third-party tools
+/media-archive/
+/website-analysis/
+/tools/
+
+# Secrets
+.env*
+
+# Logs and OS files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+node_modules/
