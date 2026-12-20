@@ -1,8 +1,9 @@
 import { OurServices } from "@/components/services/OurServices";
+import { getPage } from "@/lib/cms";
 import { metaFor } from "@/lib/metadata";
 
 export const generateMetadata = () => metaFor("/our-services");
 
-export default function Page() {
-  return <OurServices />;
+export default async function Page() {
+  return <OurServices c={await getPage("services")} />;
 }

@@ -13,7 +13,7 @@ const FOLDER: Record<string, string> = {
 
 /** media("https://framerusercontent.com/images/abc.jpg?scale-down-to=1024") → "/media/images/abc.jpg" */
 export function media(src: string): string {
-  if (src.startsWith("/api/media/")) return src; // uploaded through the CMS, stored locally
+  if (/^\/(api\/media|svg)\//.test(src)) return src; // uploaded through the CMS, stored locally
   if (!src.startsWith("http")) return `${BASE}/${src.replace(/^\//, "")}`;
   const url = new URL(src);
   if (url.hostname !== "framerusercontent.com") return src;
@@ -21,3 +21,7 @@ export function media(src: string): string {
   const ext = file.split(".").pop()!.toLowerCase();
   return `${BASE}/${FOLDER[ext] ?? "images"}/${file}`;
 }
+
+/** Address of an optional CMS image (undefined leaves the <img> empty instead of failing). */
+export const pic = (i: { src: string } | null | undefined) => (i ? media(i.src) : undefined);
+export const isVideo = (i: { src: string } | null | undefined) => /\.(mp4|webm)$/i.test(i?.src ?? "");

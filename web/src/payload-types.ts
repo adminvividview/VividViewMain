@@ -71,7 +71,10 @@ export interface Config {
     posts: Post;
     culture: Culture;
     media: Media;
+    enquiries: Enquiry;
+    subscribers: Subscriber;
     'page-seo': PageSeo;
+    filters: Filter;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -84,7 +87,10 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     culture: CultureSelect<false> | CultureSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     'page-seo': PageSeoSelect<false> | PageSeoSelect<true>;
+    filters: FiltersSelect<false> | FiltersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -95,8 +101,30 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    settings: Setting;
+    home: Home;
+    'our-work': OurWork;
+    services: Service;
+    studios: Studio;
+    who: Who;
+    'lets-talk': LetsTalk;
+    'blog-page': BlogPage;
+    'seo-landing': SeoLanding;
+    notifications: Notification;
+  };
+  globalsSelect: {
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+    home: HomeSelect<false> | HomeSelect<true>;
+    'our-work': OurWorkSelect<false> | OurWorkSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    studios: StudiosSelect<false> | StudiosSelect<true>;
+    who: WhoSelect<false> | WhoSelect<true>;
+    'lets-talk': LetsTalkSelect<false> | LetsTalkSelect<true>;
+    'blog-page': BlogPageSelect<false> | BlogPageSelect<true>;
+    'seo-landing': SeoLandingSelect<false> | SeoLandingSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -141,24 +169,7 @@ export interface Project {
   /**
    * Which filter tab shows this project.
    */
-  filter?:
-    | (
-        | 'Education'
-        | 'FMCG'
-        | 'Fashion'
-        | 'Food & Beverages'
-        | 'Home Services'
-        | 'Hospitality'
-        | 'Interior Design'
-        | 'Jewellery'
-        | 'Overseas Education'
-        | 'Packaged Food'
-        | 'Pharma'
-        | 'Pharmaceutical'
-        | 'Real Estate'
-        | 'Staffing'
-      )
-    | null;
+  filter?: (number | null) | Filter;
   category?: string | null;
   industry?: string | null;
   year?: string | null;
@@ -229,6 +240,16 @@ export interface Project {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "filters".
+ */
+export interface Filter {
+  id: number;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -371,6 +392,36 @@ export interface Culture {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: number;
+  status?: ('new' | 'contacted' | 'closed') | null;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  company?: string | null;
+  budget?: string | null;
+  services?: string | null;
+  source?: string | null;
+  about?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Google titles and descriptions for the fixed pages.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -464,8 +515,20 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'enquiries';
+        value: number | Enquiry;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
+      } | null)
+    | ({
         relationTo: 'page-seo';
         value: number | PageSeo;
+      } | null)
+    | ({
+        relationTo: 'filters';
+        value: number | Filter;
       } | null)
     | ({
         relationTo: 'users';
@@ -629,6 +692,34 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  status?: T;
+  name?: T;
+  email?: T;
+  phone?: T;
+  city?: T;
+  company?: T;
+  budget?: T;
+  services?: T;
+  source?: T;
+  about?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "page-seo_select".
  */
 export interface PageSeoSelect<T extends boolean = true> {
@@ -640,6 +731,15 @@ export interface PageSeoSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "filters_select".
+ */
+export interface FiltersSelect<T extends boolean = true> {
+  name?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -706,6 +806,953 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  logo: number | Media;
+  email: string;
+  phone: string;
+  /**
+   * Digits only, with country code. Example: 919000219712
+   */
+  whatsapp: string;
+  /**
+   * The line break is kept in the footer.
+   */
+  address: string;
+  mapsUrl: string;
+  /**
+   * Google Maps > Share > Embed a map. Paste only the address inside src="…".
+   */
+  mapEmbed: string;
+  instagram: string;
+  facebook: string;
+  linkedin: string;
+  /**
+   * Shown on the homepage, in the footer and in the floating menu.
+   */
+  menu: {
+    label: string;
+    link: string;
+    icon: 'work' | 'people' | 'services' | 'blogs' | 'talk';
+    barOnly?: boolean | null;
+    id?: string | null;
+  }[];
+  followLabel: string;
+  footerLine1: string;
+  footerLine2: string;
+  ctaLabel: string;
+  ctaLink: string;
+  newsletterText: string;
+  newsletterButton: string;
+  newsletterThanks: string;
+  blogsLabel: string;
+  copyright: string;
+  cultureTitle: string;
+  notFoundTitle: string;
+  notFoundText: string;
+  notFoundButton: string;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  topWords: string;
+  bottomWords: string;
+  /**
+   * The centre words are a drawing (SVG). Fill in its alt text for Google.
+   */
+  headline: number | Media;
+  video: number | Media;
+  videoPhone: number | Media;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "our-work".
+ */
+export interface OurWork {
+  id: number;
+  title: string;
+  counter: number;
+  counterText: string;
+  /**
+   * Line breaks are kept on larger screens.
+   */
+  intro: string;
+  completedText: string;
+  branding: {
+    cardTitle: string;
+    title: string;
+    count: string;
+    cover: number | Media;
+    tabs: {
+      label: string;
+      /**
+       * Empty shows every project.
+       */
+      filter?: (number | null) | Filter;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      tabletPosition?: number | null;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      phonePosition?: number | null;
+      id?: string | null;
+    }[];
+  };
+  digitalMarketing: {
+    cardTitle: string;
+    title: string;
+    count: string;
+    cover: number | Media;
+    tabs: {
+      label: string;
+      /**
+       * Empty shows every project.
+       */
+      filter?: (number | null) | Filter;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      tabletPosition?: number | null;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      phonePosition?: number | null;
+      id?: string | null;
+    }[];
+  };
+  mediaProduction: {
+    cardTitle: string;
+    title: string;
+    count: string;
+    cover: number | Media;
+    tabs: {
+      label: string;
+      /**
+       * Empty shows every project.
+       */
+      filter?: (number | null) | Filter;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      tabletPosition?: number | null;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      phonePosition?: number | null;
+      id?: string | null;
+    }[];
+  };
+  websiteDevelopment: {
+    cardTitle: string;
+    title: string;
+    count: string;
+    cover: number | Media;
+    tabs: {
+      label: string;
+      /**
+       * Empty shows every project.
+       */
+      filter?: (number | null) | Filter;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      tabletPosition?: number | null;
+      /**
+       * Empty keeps this order, 0 hides the tab.
+       */
+      phonePosition?: number | null;
+      id?: string | null;
+    }[];
+  };
+  labels: {
+    category: string;
+    industry: string;
+    year: string;
+    overview: string;
+    goals: string;
+    challenges: string;
+    collateral: string;
+    results: string;
+    reels: string;
+    images: string;
+    viewWebsite: string;
+    viewInstagram: string;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  title: string;
+  intro: string;
+  image: number | Media;
+  imagePhone: number | Media;
+  listTitle: string;
+  /**
+   * Numbered automatically in this order.
+   */
+  services: {
+    title: string;
+    colours: 'ink-lime' | 'crimson-sun' | 'sun-crimson' | 'lime-forest' | 'forest-lime' | 'crimson-lime';
+    video: number | Media;
+    /**
+     * One per line.
+     */
+    points: string;
+    text: string;
+    id?: string | null;
+  }[];
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studios".
+ */
+export interface Studio {
+  id: number;
+  title: string;
+  /**
+   * Used instead of Vimeo when set.
+   */
+  video?: (number | null) | Media;
+  vimeoId?: string | null;
+  aboutLine1: string;
+  aboutLine2: string;
+  aboutText: string;
+  aboutImage: number | Media;
+  showcase: {
+    title: string;
+    text: string;
+    background: number | Media;
+    phases: {
+      title: string;
+      image: number | Media;
+      /**
+       * One per line.
+       */
+      list1: string;
+      /**
+       * One per line.
+       */
+      list2: string;
+      id?: string | null;
+    }[];
+    resultsTitle: string;
+    resultsImage: number | Media;
+  };
+  typesTitle: string;
+  typesText: string;
+  types: {
+    label: string;
+    id?: string | null;
+  }[];
+  lead: {
+    heading: string;
+    name: string;
+    role: string;
+    text: string;
+    photo: number | Media;
+  };
+  teamTitle: string;
+  team: {
+    name: string;
+    role: string;
+    photo: number | Media;
+    id?: string | null;
+  }[];
+  btsTitle: string;
+  btsMedia: number | Media;
+  workTitle: string;
+  work: {
+    title: string;
+    image?: (number | null) | Media;
+    link?: string | null;
+    id?: string | null;
+  }[];
+  workButton: string;
+  workLink: string;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "who".
+ */
+export interface Who {
+  id: number;
+  title: string;
+  /**
+   * Each set flips through its photos.
+   */
+  photoSets: {
+    photos: (number | Media)[];
+    /**
+     * Milliseconds per photo.
+     */
+    speed: number;
+    id?: string | null;
+  }[];
+  storyTitle: string;
+  storyImage: number | Media;
+  storyImagePhone: number | Media;
+  storyText1: string;
+  storyText2: string;
+  creatorsTitle: string;
+  creatorsPhoto: number | Media;
+  creatorLeft: {
+    name: string;
+    role: string;
+    photoPhone: number | Media;
+  };
+  creatorRight: {
+    name: string;
+    role: string;
+    photoPhone: number | Media;
+  };
+  teamTitle: string;
+  team: {
+    name: string;
+    role: string;
+    media: number | Media;
+    wide?: boolean | null;
+    id?: string | null;
+  }[];
+  industriesTitle: string;
+  industriesText: string;
+  /**
+   * Positions are fixed. Phones hide the 3rd and 10th.
+   */
+  industries: {
+    label: string;
+    icon: number | Media;
+    id?: string | null;
+  }[];
+  clientsTitle: string;
+  clientsImage: number | Media;
+  /**
+   * The logo pills that drop at the bottom of the page.
+   */
+  clients?:
+    | {
+        name: string;
+        logo: number | Media;
+        bg: string;
+        w: number;
+        h: number;
+        contain?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lets-talk".
+ */
+export interface LetsTalk {
+  id: number;
+  title: string;
+  intro: string;
+  form: {
+    title: string;
+    name: {
+      label: string;
+      placeholder: string;
+    };
+    email: {
+      label: string;
+      placeholder: string;
+    };
+    city: {
+      label: string;
+      placeholder: string;
+    };
+    phone: {
+      label: string;
+      placeholder: string;
+    };
+    company: {
+      label: string;
+      placeholder: string;
+    };
+    budget: {
+      label: string;
+      placeholder: string;
+    };
+    services: {
+      label: string;
+      placeholder: string;
+    };
+    source: {
+      label: string;
+      placeholder: string;
+    };
+    about: {
+      label: string;
+      placeholder: string;
+    };
+    /**
+     * One per line.
+     */
+    budgets: string;
+    /**
+     * One per line.
+     */
+    sources: string;
+    button: string;
+    thanks: string;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-page".
+ */
+export interface BlogPage {
+  id: number;
+  title: string;
+  tagline: string;
+  newsletterText: string;
+  featuredTitle: string;
+  latestTitle: string;
+  postNewsletterTitle: string;
+  postNewsletterText: string;
+  postNewsletterButton: string;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-landing".
+ */
+export interface SeoLanding {
+  id: number;
+  titleLine1: string;
+  titleLine2: string;
+  sections: {
+    image?: (number | null) | Media;
+    parts: {
+      heading?: string | null;
+      text: {
+        root: {
+          type: string;
+          children: {
+            type: any;
+            version: number;
+            [k: string]: unknown;
+          }[];
+          direction: ('ltr' | 'rtl') | null;
+          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+          indent: number;
+          version: number;
+        };
+        [k: string]: unknown;
+      };
+      evenLines?: boolean | null;
+      id?: string | null;
+    }[];
+    id?: string | null;
+  }[];
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Every enquiry is saved under Enquiries. These addresses also get an email once email sending is set up.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: number;
+  emails?: string[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  logo?: T;
+  email?: T;
+  phone?: T;
+  whatsapp?: T;
+  address?: T;
+  mapsUrl?: T;
+  mapEmbed?: T;
+  instagram?: T;
+  facebook?: T;
+  linkedin?: T;
+  menu?:
+    | T
+    | {
+        label?: T;
+        link?: T;
+        icon?: T;
+        barOnly?: T;
+        id?: T;
+      };
+  followLabel?: T;
+  footerLine1?: T;
+  footerLine2?: T;
+  ctaLabel?: T;
+  ctaLink?: T;
+  newsletterText?: T;
+  newsletterButton?: T;
+  newsletterThanks?: T;
+  blogsLabel?: T;
+  copyright?: T;
+  cultureTitle?: T;
+  notFoundTitle?: T;
+  notFoundText?: T;
+  notFoundButton?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  topWords?: T;
+  bottomWords?: T;
+  headline?: T;
+  video?: T;
+  videoPhone?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "our-work_select".
+ */
+export interface OurWorkSelect<T extends boolean = true> {
+  title?: T;
+  counter?: T;
+  counterText?: T;
+  intro?: T;
+  completedText?: T;
+  branding?:
+    | T
+    | {
+        cardTitle?: T;
+        title?: T;
+        count?: T;
+        cover?: T;
+        tabs?:
+          | T
+          | {
+              label?: T;
+              filter?: T;
+              tabletPosition?: T;
+              phonePosition?: T;
+              id?: T;
+            };
+      };
+  digitalMarketing?:
+    | T
+    | {
+        cardTitle?: T;
+        title?: T;
+        count?: T;
+        cover?: T;
+        tabs?:
+          | T
+          | {
+              label?: T;
+              filter?: T;
+              tabletPosition?: T;
+              phonePosition?: T;
+              id?: T;
+            };
+      };
+  mediaProduction?:
+    | T
+    | {
+        cardTitle?: T;
+        title?: T;
+        count?: T;
+        cover?: T;
+        tabs?:
+          | T
+          | {
+              label?: T;
+              filter?: T;
+              tabletPosition?: T;
+              phonePosition?: T;
+              id?: T;
+            };
+      };
+  websiteDevelopment?:
+    | T
+    | {
+        cardTitle?: T;
+        title?: T;
+        count?: T;
+        cover?: T;
+        tabs?:
+          | T
+          | {
+              label?: T;
+              filter?: T;
+              tabletPosition?: T;
+              phonePosition?: T;
+              id?: T;
+            };
+      };
+  labels?:
+    | T
+    | {
+        category?: T;
+        industry?: T;
+        year?: T;
+        overview?: T;
+        goals?: T;
+        challenges?: T;
+        collateral?: T;
+        results?: T;
+        reels?: T;
+        images?: T;
+        viewWebsite?: T;
+        viewInstagram?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  image?: T;
+  imagePhone?: T;
+  listTitle?: T;
+  services?:
+    | T
+    | {
+        title?: T;
+        colours?: T;
+        video?: T;
+        points?: T;
+        text?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studios_select".
+ */
+export interface StudiosSelect<T extends boolean = true> {
+  title?: T;
+  video?: T;
+  vimeoId?: T;
+  aboutLine1?: T;
+  aboutLine2?: T;
+  aboutText?: T;
+  aboutImage?: T;
+  showcase?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        background?: T;
+        phases?:
+          | T
+          | {
+              title?: T;
+              image?: T;
+              list1?: T;
+              list2?: T;
+              id?: T;
+            };
+        resultsTitle?: T;
+        resultsImage?: T;
+      };
+  typesTitle?: T;
+  typesText?: T;
+  types?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  lead?:
+    | T
+    | {
+        heading?: T;
+        name?: T;
+        role?: T;
+        text?: T;
+        photo?: T;
+      };
+  teamTitle?: T;
+  team?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        photo?: T;
+        id?: T;
+      };
+  btsTitle?: T;
+  btsMedia?: T;
+  workTitle?: T;
+  work?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        link?: T;
+        id?: T;
+      };
+  workButton?: T;
+  workLink?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "who_select".
+ */
+export interface WhoSelect<T extends boolean = true> {
+  title?: T;
+  photoSets?:
+    | T
+    | {
+        photos?: T;
+        speed?: T;
+        id?: T;
+      };
+  storyTitle?: T;
+  storyImage?: T;
+  storyImagePhone?: T;
+  storyText1?: T;
+  storyText2?: T;
+  creatorsTitle?: T;
+  creatorsPhoto?: T;
+  creatorLeft?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        photoPhone?: T;
+      };
+  creatorRight?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        photoPhone?: T;
+      };
+  teamTitle?: T;
+  team?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        media?: T;
+        wide?: T;
+        id?: T;
+      };
+  industriesTitle?: T;
+  industriesText?: T;
+  industries?:
+    | T
+    | {
+        label?: T;
+        icon?: T;
+        id?: T;
+      };
+  clientsTitle?: T;
+  clientsImage?: T;
+  clients?:
+    | T
+    | {
+        name?: T;
+        logo?: T;
+        bg?: T;
+        w?: T;
+        h?: T;
+        contain?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lets-talk_select".
+ */
+export interface LetsTalkSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  form?:
+    | T
+    | {
+        title?: T;
+        name?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        email?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        city?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        phone?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        company?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        budget?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        services?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        source?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        about?:
+          | T
+          | {
+              label?: T;
+              placeholder?: T;
+            };
+        budgets?: T;
+        sources?: T;
+        button?: T;
+        thanks?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-page_select".
+ */
+export interface BlogPageSelect<T extends boolean = true> {
+  title?: T;
+  tagline?: T;
+  newsletterText?: T;
+  featuredTitle?: T;
+  latestTitle?: T;
+  postNewsletterTitle?: T;
+  postNewsletterText?: T;
+  postNewsletterButton?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-landing_select".
+ */
+export interface SeoLandingSelect<T extends boolean = true> {
+  titleLine1?: T;
+  titleLine2?: T;
+  sections?:
+    | T
+    | {
+        image?: T;
+        parts?:
+          | T
+          | {
+              heading?: T;
+              text?: T;
+              evenLines?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  emails?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -4,6 +4,7 @@ import { TextReveal } from "@/components/motion/TextReveal";
 import { RichText, richTextPlain } from "@/components/RichText";
 import { media } from "@/lib/media";
 import type { CmsImage, Project, RichText as RichTextData } from "@/content/projects";
+import type { Content } from "@/content/site-content";
 import { InViewVideo } from "./InViewVideo";
 import { Ticker } from "./Ticker";
 
@@ -46,12 +47,12 @@ function Banner({ p, className }: { p: Project; className: string }) {
   );
 }
 
-function Overview({ value }: { value: RichTextData }) {
+function Overview({ value, label }: { value: RichTextData; label: string }) {
   // Framer reveals a single plain paragraph character by character; richer content renders as is.
   const plainParagraph = Array.isArray(value) && value.length === 2 && JSON.stringify(value).split("[4,").length === 2;
   return (
     <div data-name="Overview" className="flex w-full flex-col items-start gap-4 overflow-hidden">
-      <p className={LABEL}>Overview</p>
+      <p className={LABEL}>{label}</p>
       <div className="w-full whitespace-pre-wrap break-words">
         {plainParagraph ? (
           <p className={BODY_P}><TextReveal text={richTextPlain(value)} by="char" y={10} stagger={0.004} /></p>
@@ -72,7 +73,7 @@ function Meta({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-export function ProjectDetail({ p }: { p: Project }) {
+export function ProjectDetail({ p, l }: { p: Project; l: Content["our-work"]["labels"] }) {
   const s = p.section;
   const isWeb = s === "website-development";
   return (
@@ -87,15 +88,15 @@ export function ProjectDetail({ p }: { p: Project }) {
           </div>
           <div className="flex w-full flex-col items-center gap-10 tablet:h-[59px] tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-0">
             <div className={`flex w-full items-center gap-x-6 gap-y-10 overflow-hidden tablet:flex-1 desktop:w-min desktop:flex-none desktop:flex-nowrap desktop:gap-12 ${isWeb ? "flex-nowrap" : "flex-wrap"}`}>
-              <Meta label="Category" value={p.category} />
-              <Meta label="industry" value={p.industry} />
-              <Meta label="year" value={p.year} />
+              <Meta label={l.category} value={p.category} />
+              <Meta label={l.industry} value={p.industry} />
+              <Meta label={l.year} value={p.year} />
             </div>
             {p.link ? (
               <Appear as="a" href={p.link} target="_blank" rel="noopener" from={{ x: 150 }} transition={{ ...SPRING, delay: 0.25 }}
                 className={`flex w-min shrink-0 items-center justify-center gap-4 bg-lime no-underline ${isWeb ? "h-10 rounded-3xl px-6 tablet:h-12 tablet:px-4" : "h-10 rounded-[40px] px-6 tablet:h-full"}`}>
                 <span className="whitespace-pre font-sans text-xl font-semibold leading-6 tracking-[-0.5px] text-forest select-none">
-                  {isWeb ? "View Live Website" : "view instagram"}
+                  {isWeb ? l.viewWebsite : l.viewInstagram}
                 </span>
                 {isWeb ? (
                   <ArrowBackIcon className="size-[26px] rotate-[135deg] text-forest tablet:size-6" />
@@ -109,19 +110,19 @@ export function ProjectDetail({ p }: { p: Project }) {
 
         {s === "branding" ? (
           <>
-            {p.overview ? <Overview value={p.overview} /> : null}
+            {p.overview ? <Overview value={p.overview} label={l.overview} /> : null}
             <Banner p={p} className="h-[480px] w-full rounded-[37px]" />
           </>
         ) : (
           <>
             <Banner p={p} className={`w-full rounded-2xl ${isWeb ? "h-[35vh] desktop:h-[60vh]" : "h-[60vh]"}`} />
-            {p.overview ? <Overview value={p.overview} /> : null}
+            {p.overview ? <Overview value={p.overview} label={l.overview} /> : null}
           </>
         )}
 
         {/* Goals + challenges */}
         <div className={`flex w-full items-start desktop:flex-row desktop:justify-center ${s === "digital-marketing" ? "flex-row gap-5 tablet:gap-12" : "flex-col gap-10 tablet:gap-12"}`}>
-          {([["GoALS", p.goals], ["CHALLENGES", p.challenges]] as const).map(([label, value]) => (
+          {([[l.goals, p.goals], [l.challenges, p.challenges]] as const).map(([label, value]) => (
             <div key={label} className={`flex flex-col items-start gap-4 desktop:w-px desktop:flex-1 ${s === "digital-marketing" ? "w-px flex-1" : "w-full"}`}>
               <p className={LABEL}>{label}</p>
               <div className="w-full whitespace-pre-wrap break-words"><RichText value={value} classes={RT} /></div>
@@ -131,7 +132,7 @@ export function ProjectDetail({ p }: { p: Project }) {
 
         {s === "branding" && p.gallery.length ? (
           <div className="flex w-full flex-col items-start gap-4 overflow-hidden">
-            <p className={LABEL}>Brand COLLATERAL</p>
+            <p className={LABEL}>{l.collateral}</p>
             <div className="flex w-full flex-col items-center gap-8 tablet:grid tablet:grid-cols-2 tablet:auto-rows-[200px]">
               {p.gallery.map((img, i) => (
                 <Appear key={i} from={{ scale: 0.5, opacity: 0 }} transition={SPRING} trigger="inView"
@@ -151,14 +152,14 @@ export function ProjectDetail({ p }: { p: Project }) {
 
         {s === "digital-marketing" && p.gallery.length ? (
           <div className="flex w-full flex-col items-center gap-10 overflow-hidden">
-            <p className={`${LABEL} self-start`}>RESULTs</p>
+            <p className={`${LABEL} self-start`}>{l.results}</p>
           </div>
         ) : null}
 
         {s === "media-production" && p.videos.length ? (
           <>
             <div className="flex w-full flex-col items-start gap-4 overflow-hidden">
-              <p className={LABEL}>Reels</p>
+              <p className={LABEL}>{l.reels}</p>
             </div>
             {[p.videos.slice(0, 3), p.videos.slice(3, 6)].filter((r) => r.length).map((row, ri) => (
               <div key={ri} className="flex w-full flex-col items-center gap-10 overflow-hidden tablet:gap-6 desktop:flex-row">
@@ -199,7 +200,7 @@ export function ProjectDetail({ p }: { p: Project }) {
 
       {s === "media-production" && p.gallery.length ? (
         <section data-name="Images" className="flex w-full flex-col items-start gap-8 overflow-hidden bg-forest px-5 py-10 tablet:p-[60px]">
-          <p className={LABEL}>Images</p>
+          <p className={LABEL}>{l.images}</p>
           {/* Live: two tickers — images 10→6 scrolling left, images 1→5 scrolling right */}
           <div className="h-[400px] w-full">
             <Ticker images={p.gallery.slice(5).reverse()} />

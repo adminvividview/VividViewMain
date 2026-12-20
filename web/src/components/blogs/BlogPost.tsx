@@ -1,7 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { RichText } from "@/components/RichText";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import type { Blog } from "@/content/blogs";
+import type { Content } from "@/content/site-content";
 import { media } from "@/lib/media";
 
 const body = {
@@ -21,36 +23,41 @@ const body = {
 /** "Jan 19, 2026" (UTC), as on the live post header. */
 const longDate = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-/* TODO(CMS): wire both newsletter forms to the newsletter provider (same as footer/blogs index). */
-function InlineNewsletter() {
+type Page = Content["blog-page"];
+
+function InlineNewsletter({ c }: { c: Page }) {
   return (
     <div className="mt-10 flex w-full flex-col items-center justify-center gap-6 rounded-2xl bg-sun px-5 py-16 tablet:h-[400px]">
       <div className="text-center">
-        <h2 className="font-[Inter] text-[24px] font-bold leading-none tracking-[-0.96px] text-ink tablet:text-[32px]">Newsletter</h2>
-        <h2 className="font-[Inter] text-[24px] font-bold leading-none tracking-[-0.96px] text-crimson tablet:text-[32px]">Subscribe to our newsletter</h2>
+        <h2 className="font-[Inter] text-[24px] font-bold leading-none tracking-[-0.96px] text-ink tablet:text-[32px]">{c.postNewsletterTitle}</h2>
+        <h2 className="font-[Inter] text-[24px] font-bold leading-none tracking-[-0.96px] text-crimson tablet:text-[32px]">{c.postNewsletterText}</h2>
       </div>
-      <form className="flex w-[280px] flex-col gap-2.5">
-        <input type="email" required name="email" placeholder="your@email.com" aria-label="Email" className="h-10 w-full rounded-lg bg-lime px-3 font-[Inter] text-[14px] text-forest outline-none placeholder:text-forest/50" />
-        <button type="submit" className="h-10 w-full rounded-lg bg-forest font-[Inter] text-[14px] font-semibold text-lime">Submit</button>
-      </form>
+      <NewsletterForm
+        button={c.postNewsletterButton}
+        formClass="relative flex w-[280px] flex-col gap-2.5"
+        inputClass="h-10 w-full rounded-lg bg-lime px-3 font-[Inter] text-[14px] text-forest outline-none placeholder:text-forest/50"
+        buttonClass="h-10 w-full rounded-lg bg-forest font-[Inter] text-[14px] font-semibold text-lime"
+      />
     </div>
   );
 }
 
-function SideNewsletter() {
+function SideNewsletter({ c }: { c: Page }) {
   return (
     <aside className="sticky top-20 hidden h-[400px] w-[454px] shrink-0 flex-col items-center justify-center gap-2.5 rounded-2xl bg-sun desktop:flex">
-      <h2 className="font-glacial text-[28px] leading-[1.4] text-forest">Newsletter</h2>
-      <p className="font-display text-[20px] font-medium leading-6 text-crimson">Subscribe to our newsletter</p>
-      <form className="flex w-[280px] flex-col gap-2.5">
-        <input type="email" required name="email" placeholder="your@email.com" aria-label="Email" className="h-10 w-full rounded-lg bg-lime px-3 font-[Inter] text-[14px] text-forest outline-none placeholder:text-forest/50" />
-        <button type="submit" className="h-10 w-full rounded-lg bg-lime font-[Inter] text-[14px] font-semibold text-forest">Submit</button>
-      </form>
+      <h2 className="font-glacial text-[28px] leading-[1.4] text-forest">{c.postNewsletterTitle}</h2>
+      <p className="font-display text-[20px] font-medium leading-6 text-crimson">{c.postNewsletterText}</p>
+      <NewsletterForm
+        button={c.postNewsletterButton}
+        formClass="relative flex w-[280px] flex-col gap-2.5"
+        inputClass="h-10 w-full rounded-lg bg-lime px-3 font-[Inter] text-[14px] text-forest outline-none placeholder:text-forest/50"
+        buttonClass="h-10 w-full rounded-lg bg-lime font-[Inter] text-[14px] font-semibold text-forest"
+      />
     </aside>
   );
 }
 
-export function BlogPost({ b }: { b: Blog }) {
+export function BlogPost({ b, c }: { b: Blog; c: Page }) {
   return (
     <main className="w-full bg-forest px-5 pb-20 pt-[60px] tablet:px-[60px]">
       <header className="flex w-full flex-col gap-10 desktop:flex-row">
@@ -72,9 +79,9 @@ export function BlogPost({ b }: { b: Blog }) {
               <RichText value={b.content2} classes={body} />
             </div>
           )}
-          <InlineNewsletter />
+          <InlineNewsletter c={c} />
         </article>
-        <SideNewsletter />
+        <SideNewsletter c={c} />
       </div>
       <WhatsAppButton />
     </main>

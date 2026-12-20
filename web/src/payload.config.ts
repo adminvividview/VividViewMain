@@ -2,10 +2,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { resendAdapter } from "@payloadcms/email-resend";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { buildConfig } from "payload";
 import sharp from "sharp";
-import { Culture, Media, PageSeo, Posts, Projects, Users } from "./cms/collections";
+import { Culture, Enquiries, Filters, Media, PageSeo, Posts, Projects, Subscribers, Users } from "./cms/collections";
+import { Notifications, Pages } from "./cms/globals";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -14,7 +16,12 @@ export default buildConfig({
   // Outside development a real PAYLOAD_SECRET is mandatory (Payload refuses to start without one).
   secret: env.PAYLOAD_SECRET ?? (env.NODE_ENV === "production" ? "" : "local-development-only"),
   admin: { user: Users.slug, importMap: { baseDir: dir, importMapFile: path.join(dir, "app/(payload)/admin/importMap.js") }, meta: { titleSuffix: " | Vivid View CMS" } },
-  collections: [Projects, Posts, Culture, Media, PageSeo, Users],
+  collections: [Projects, Posts, Culture, Media, Enquiries, Subscribers, PageSeo, Filters, Users],
+  globals: [...Pages, Notifications],
+  // Enquiry emails and password resets. Without a key, emails are only written to the server log.
+  ...(env.RESEND_API_KEY && {
+    email: resendAdapter({ apiKey: env.RESEND_API_KEY, defaultFromAddress: env.EMAIL_FROM ?? "", defaultFromName: "Vivid View website" }),
+  }),
   editor: lexicalEditor(),
   db: postgresAdapter({ pool: { connectionString: env.DATABASE_URL ?? "" }, migrationDir: path.join(dir, "cms/migrations") }),
   graphQL: { disable: true },

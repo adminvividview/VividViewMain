@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { Appear } from "@/components/motion/Appear";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { blogDate, type Blog } from "@/content/blogs";
-import { getPosts } from "@/lib/cms";
+import { getPage, getPosts } from "@/lib/cms";
 import { media } from "@/lib/media";
 
 const meta = "font-display text-[16px] font-medium leading-[1.4] text-white";
@@ -63,6 +64,7 @@ const sectionTitle = "font-display text-[40px] font-bold uppercase leading-none 
 
 export async function BlogsIndex() {
   const posts = await getPosts();
+  const c = await getPage("blog-page");
   const main = posts.find((b) => b.filter === "main");
   const featured = posts.filter((b) => b.filter === "f");
   const latest = posts.filter((b) => b.filter === "a");
@@ -72,19 +74,19 @@ export async function BlogsIndex() {
       {/* intro + newsletter */}
       <div className="flex w-full flex-col gap-4 desktop:gap-8">
         <div className="flex flex-col gap-4 tablet:flex-row tablet:items-start desktop:items-center">
-          <h1 className="font-glacial text-[64px] uppercase leading-none tracking-[-2px] text-lime">Marketing</h1>
-          <p className="font-display text-base font-medium leading-5 max-tablet:tracking-[-0.5px] text-white tablet:w-[343px] tablet:text-[19px] tablet:leading-[48px] desktop:w-auto desktop:text-[32px]">Insights, Ideas and inspiration for modern marketers</p>
+          <h1 className="font-glacial text-[64px] uppercase leading-none tracking-[-2px] text-lime">{c.title}</h1>
+          <p className="font-display text-base font-medium leading-5 max-tablet:tracking-[-0.5px] text-white tablet:w-[343px] tablet:text-[19px] tablet:leading-[48px] desktop:w-auto desktop:text-[32px]">{c.tagline}</p>
         </div>
         <div className="flex flex-col gap-[30px] tablet:flex-row tablet:items-center desktop:justify-between desktop:gap-2.5">
           <p className="font-display text-base font-medium leading-5 max-tablet:tracking-[-0.5px] max-tablet:text-justify text-white tablet:w-[285px] tablet:text-justify tablet:shrink-0 tablet:text-[19px] tablet:leading-6 desktop:w-[991px] desktop:text-left desktop:text-[20px]">
-            Subscribe to Masters in Marketing — HubSpot&apos;s weekly newsletter delivering top strategies and trends for marketers who want better results.
+            {c.newsletterText}
           </p>
           <Appear from={{ y: 150 }} transition={{ stiffness: 600, damping: 100, delay: 0.2 }} className="w-full tablet:w-[360px] desktop:w-[400px]">
-            {/* TODO(CMS): wire to the newsletter provider (same as the footer form). */}
-            <form className="flex w-full items-start gap-5">
-              <input type="email" required name="email" placeholder="your@email.com" aria-label="Email" className="h-10 min-w-0 flex-1 rounded-lg bg-sun/27 px-3 font-sans text-sm text-white outline-none placeholder:text-white/80" />
-              <button type="submit" className="h-10 w-[95px] cursor-pointer rounded-lg bg-sun font-sans text-sm font-semibold text-forest">Subscribe</button>
-            </form>
+            <NewsletterForm
+              formClass="relative flex w-full items-start gap-5"
+              inputClass="h-10 min-w-0 flex-1 rounded-lg bg-sun/27 px-3 font-sans text-sm text-white outline-none placeholder:text-white/80"
+              buttonClass="h-10 w-[95px] cursor-pointer rounded-lg bg-sun font-sans text-sm font-semibold text-forest"
+            />
           </Appear>
         </div>
       </div>
@@ -93,7 +95,7 @@ export async function BlogsIndex() {
       <div className="mt-[100px] flex w-full flex-col gap-[62px] tablet:mt-10 tablet:gap-[82px] desktop:mt-14 desktop:flex-row desktop:gap-10">
         {main && <MainCard b={main} />}
         <div className="flex w-full flex-col desktop:h-[800px] desktop:flex-1">
-          <h1 className={`${sectionTitle} mb-5 desktop:ml-0`}>featured&nbsp; Articles</h1>
+          <h1 className={`${sectionTitle} mb-5 desktop:ml-0`}>{c.featuredTitle}</h1>
           <div className="flex flex-col gap-5">
             {featured.map((b) => <FeaturedCard key={b.id} b={b} />)}
           </div>
@@ -101,7 +103,7 @@ export async function BlogsIndex() {
       </div>
 
       {/* latest */}
-      <h1 className={`${sectionTitle} mt-20`}>Latest&nbsp; Articles</h1>
+      <h1 className={`${sectionTitle} mt-20`}>{c.latestTitle}</h1>
       <div className="mt-5 grid w-full grid-cols-1 gap-x-10 gap-y-10 tablet:mt-10 tablet:grid-cols-2 desktop:grid-cols-3">
         {latest.map((b, i) => <LatestCard key={b.id} b={b} i={i} />)}
       </div>

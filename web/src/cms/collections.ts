@@ -33,10 +33,38 @@ const SECTIONS = [
   { label: "Website development", value: "website-development" },
 ];
 
-const FILTERS = [
-  "Education", "FMCG", "Fashion", "Food & Beverages", "Home Services", "Hospitality", "Interior Design", "Jewellery",
-  "Overseas Education", "Packaged Food", "Pharma", "Pharmaceutical", "Real Estate", "Staffing",
-];
+/** Values for the filter tabs on the project listing pages. */
+export const Filters: CollectionConfig = {
+  slug: "filters",
+  labels: { singular: "Project filter", plural: "Project filters" },
+  admin: { useAsTitle: "name", group: "Settings" },
+  access: { read: () => true, ...editorsOnly },
+  hooks,
+  fields: [{ name: "name", type: "text", required: true, unique: true }],
+};
+
+/** Let's Talk submissions. Written only by the server (src/app/api/lets-talk). */
+export const Enquiries: CollectionConfig = {
+  slug: "enquiries",
+  labels: { singular: "Enquiry", plural: "Enquiries" },
+  admin: { useAsTitle: "name", group: "Inbox", defaultColumns: ["name", "company", "budget", "status", "createdAt"] },
+  access: { read: loggedIn, create: () => false, update: loggedIn, delete: loggedIn },
+  fields: [
+    { name: "status", type: "select", defaultValue: "new", options: [{ label: "New", value: "new" }, { label: "Contacted", value: "contacted" }, { label: "Closed", value: "closed" }], admin: { position: "sidebar" } },
+    ...(["name", "email", "phone", "city", "company", "budget", "services", "source"] as const).map((name) => ({ name, type: "text" as const, admin: { readOnly: true } })),
+    { name: "about", label: "About the project", type: "textarea", admin: { readOnly: true } },
+    { name: "notes", label: "Your notes", type: "textarea" },
+  ],
+};
+
+/** Newsletter sign-ups. Written only by the server (src/app/api/subscribe). */
+export const Subscribers: CollectionConfig = {
+  slug: "subscribers",
+  labels: { singular: "Newsletter subscriber", plural: "Newsletter subscribers" },
+  admin: { useAsTitle: "email", group: "Inbox", defaultColumns: ["email", "createdAt"] },
+  access: { read: loggedIn, create: () => false, update: loggedIn, delete: loggedIn },
+  fields: [{ name: "email", type: "email", required: true, unique: true }],
+};
 
 const image = (name: string, label: string) => ({ name, label, type: "upload" as const, relationTo: "media" as const });
 
@@ -53,7 +81,7 @@ export const Projects: CollectionConfig = {
     { name: "title", type: "text", required: true },
     { name: "section", type: "select", options: SECTIONS, required: true, index: true, admin: { position: "sidebar" } },
     slugField(false),
-    { name: "filter", type: "select", options: FILTERS.map((f) => ({ label: f, value: f })), admin: { position: "sidebar", description: "Which filter tab shows this project." } },
+    { name: "filter", type: "relationship", relationTo: "filters", admin: { position: "sidebar", description: "Which filter tab shows this project." } },
     { type: "row", fields: [{ name: "category", type: "text" }, { name: "industry", type: "text" }, { name: "year", type: "text" }] },
     { name: "link", type: "text", label: "Client link" },
     {

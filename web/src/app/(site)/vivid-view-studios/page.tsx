@@ -1,8 +1,9 @@
 import { Studios } from "@/components/studios/Studios";
+import { getPage } from "@/lib/cms";
 import { metaFor } from "@/lib/metadata";
 
 export const generateMetadata = () => metaFor("/vivid-view-studios");
 
-export default function Page() {
-  return <Studios />;
+export default async function Page() {
+  return <Studios c={await getPage("studios")} />;
 }

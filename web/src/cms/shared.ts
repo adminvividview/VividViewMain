@@ -1,4 +1,4 @@
-import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, Field } from "payload";
+import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, Field, GlobalAfterChangeHook } from "payload";
 
 export const loggedIn: Access = ({ req }) => Boolean(req.user);
 
@@ -24,6 +24,11 @@ export const refreshAfterChange: CollectionAfterChangeHook = async ({ doc, previ
 };
 export const refreshAfterDelete: CollectionAfterDeleteHook = async ({ doc, req }) => {
   await refreshSite(req.context);
+  return doc;
+};
+
+export const refreshGlobal: GlobalAfterChangeHook = async ({ doc, req }) => {
+  if (doc._status !== "draft") await refreshSite(req.context);
   return doc;
 };
 

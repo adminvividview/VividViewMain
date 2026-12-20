@@ -9,6 +9,8 @@ import config from "../src/payload.config";
 import { toLexical } from "../src/cms/richText";
 import { BLOGS } from "../src/content/blogs";
 import { CULTURE } from "../src/content/culture";
+import { CLIENT_LOGOS } from "../src/content/clientLogos";
+import { CONTENT, type Img, type PageKey } from "../src/content/site-content";
 import { pages } from "../src/content/pages";
 import { PROJECTS, type CmsImage, type RichText } from "../src/content/projects";
 
@@ -22,8 +24,8 @@ if ((await payload.count({ collection: "projects" })).totalDocs) {
 }
 
 const ids = new Map<string, number>();
-const fileOf = (src: string) => new URL(src).pathname.split("/").pop()!;
-const archived = (src: string) => ["images", "videos"].map((d) => path.join(ARCHIVE, d, fileOf(src))).find((f) => existsSync(f));
+const fileOf = (src: string) => src.split("?")[0].split("/").pop()!;
+const archived = (src: string) => [path.join(ARCHIVE, "images"), path.join(ARCHIVE, "videos"), path.resolve("public/svg")].map((d) => path.join(d, fileOf(src))).find((f) => existsSync(f));
 
 async function upload(src: string, alt: string) {
   const name = fileOf(src);
@@ -48,6 +50,28 @@ async function rich(value: RichText, alt: string) {
   return toLexical(value, (src) => ids.get(fileOf(src))!) as any;
 }
 
+const filters = new Map<string, number>();
+async function filter(name: string) {
+  if (!filters.has(name)) filters.set(name, (await payload.create({ collection: "filters", data: { name }, context })).id);
+  return filters.get(name)!;
+}
+
+/** Original page content → Payload data: media uploaded, rich text to Lexical, filter names to ids. */
+async function toPayload(v: unknown, key = ""): Promise<unknown> {
+  if (Array.isArray(v)) {
+    if (v[0] === 1) return rich(v, "");
+    const out: unknown[] = [];
+    for (const row of v) out.push(await toPayload(row));
+    return out;
+  }
+  if (key === "filter") return v ? filter(String(v)) : undefined;
+  if (!v || typeof v !== "object") return v;
+  if ("src" in v) return upload((v as Img).src, (v as Img).alt ?? "");
+  const out: Record<string, unknown> = {};
+  for (const [k, x] of Object.entries(v)) out[k] = await toPayload(x, k);
+  return out;
+}
+
 const used = new Set<string>();
 async function seo(p: string) {
   const m = pages.find((x) => x.path === p);
@@ -68,8 +92,7 @@ for (const p of PROJECTS) {
       slug: p.slug,
       category: p.category,
       industry: p.industry,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      filter: p.filter as any,
+      filter: p.filter ? await filter(p.filter) : undefined,
       year: p.year,
       link: p.link,
       heroImage: await one(p.heroImage, p.title),
@@ -124,6 +147,19 @@ for (const e of CULTURE) {
   });
 }
 console.log(`${CULTURE.length} culture events`);
+
+for (const key of Object.keys(CONTENT) as PageKey[]) {
+  const data = (await toPayload(CONTENT[key])) as Record<string, unknown>;
+  if (key === "who") {
+    data.clients = [];
+    for (const { src, ...logo } of CLIENT_LOGOS) (data.clients as unknown[]).push({ ...logo, logo: await upload(src, logo.name) });
+  }
+  await payload.updateGlobal({ slug: key as "home", data: { ...data, _status: "published" }, context }).catch((e) => {
+    console.error(key, JSON.stringify(e.data?.errors ?? String(e)));
+    process.exit(1);
+  });
+}
+console.log(`${Object.keys(CONTENT).length} editable pages`);
 
 const rest = pages.filter((p) => !used.has(p.path));
 for (const p of rest) await payload.create({ collection: "page-seo", context, data: { path: p.path, seo: await seo(p.path) } });

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BlogPost } from "@/components/blogs/BlogPost";
-import { getPosts } from "@/lib/cms";
+import { getPage, getPosts } from "@/lib/cms";
 import { metaFor } from "@/lib/metadata";
 
 export async function generateStaticParams() {
@@ -17,7 +17,7 @@ async function Resolve({ params }: { params: PageProps<"/blogs/[slug]">["params"
   const { slug } = await params;
   const b = (await getPosts()).find((x) => x.slug === decodeURIComponent(slug));
   if (!b) notFound();
-  return <BlogPost b={b} />;
+  return <BlogPost b={b} c={await getPage("blog-page")} />;
 }
 
 export default function Page({ params }: PageProps<"/blogs/[slug]">) {

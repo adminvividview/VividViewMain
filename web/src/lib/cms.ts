@@ -7,6 +7,8 @@ import { CMS_TAG } from "@/cms/shared";
 import { BLOGS, type Blog } from "@/content/blogs";
 import { CULTURE, type CultureEvent } from "@/content/culture";
 import { pages } from "@/content/pages";
+import { CLIENT_LOGOS } from "@/content/clientLogos";
+import { CONTENT, type Content, type PageKey } from "@/content/site-content";
 import { PROJECTS, type Project, type Section } from "@/content/projects";
 import type { Media } from "@/payload-types";
 
@@ -40,7 +42,7 @@ export async function getProjects(section: Section): Promise<Project[]> {
     title: d.title,
     category: d.category ?? "",
     industry: d.industry ?? "",
-    filter: d.filter ?? null,
+    filter: typeof d.filter === "object" ? (d.filter?.name ?? null) : null,
     year: d.year ?? null,
     link: d.link ?? null,
     heroImage: img(d.heroImage),
@@ -85,6 +87,47 @@ export async function getCulture(): Promise<CultureEvent[]> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({ collection: "culture", ...all });
   return docs.map((d) => ({ id: String(d.id), slug: d.slug, name: d.name, content: fromLexical(d.content), images: imgs(d.images) }));
+}
+
+/** Payload data → the shape of the original content: media to { src }, Lexical to compact rich text. */
+function shape(def: unknown, v: unknown): unknown {
+  if (Array.isArray(def)) {
+    if (def[0] === 1) return fromLexical(v);
+    return (Array.isArray(v) ? v : []).map((row) => shape(def[0], row)).filter((row) => row !== null);
+  }
+  if (v && typeof v === "object" && "url" in v && "mimeType" in v) return img(v as Media);
+  if (v && typeof v === "object" && "name" in v && typeof def === "string") return v.name; // project filter
+  if (def && typeof def === "object" && !("src" in def)) return Object.fromEntries(Object.entries(def).map(([k, d]) => [k, shape(d, (v as Record<string, unknown> | null)?.[k])]));
+  if (def === null || typeof def === "object") return typeof v === "number" && def === null ? v : null;
+  return v ?? (typeof def === "string" ? "" : def);
+}
+
+/** Content of a fixed page (or the site settings). */
+export async function getPage<K extends PageKey>(key: K): Promise<Content[K]> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  cacheLife("max");
+  if (!connected) return CONTENT[key];
+  const payload = await getPayload({ config });
+  const doc = await payload.findGlobal({ slug: key as "home", depth: 1 });
+  // Never saved yet: keep showing the original content.
+  return doc.createdAt ? (shape(CONTENT[key], doc) as Content[K]) : CONTENT[key];
+}
+
+export type ClientLogo = { name: string; src: string; bg: string; w: number; h: number; contain: boolean };
+
+export async function getClientLogos(): Promise<ClientLogo[]> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  cacheLife("max");
+  if (!connected) return [...CLIENT_LOGOS];
+  const payload = await getPayload({ config });
+  const doc = await payload.findGlobal({ slug: "who", depth: 1 });
+  if (!doc.createdAt) return [...CLIENT_LOGOS];
+  return (doc.clients ?? []).flatMap((c) => {
+    const logo = img(c.logo);
+    return logo ? [{ name: c.name, src: logo.src, bg: c.bg, w: c.w, h: c.h, contain: Boolean(c.contain) }] : [];
+  });
 }
 
 export type Seo = { path: string; title: string; description: string; ogImage: string };

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowBackIcon } from "@/components/icons";
 
-export type Category = { title: string; titlePhone?: string; count: string; href: string; image: string; name: string };
+export type Category = { title: string; titlePhone?: string; count: string; href: string; image: string | undefined; name: string };
 
 /** Portfolio category tile: 300px image (75% brightness, 16px radius) that zooms to 1.1 on hover. */
 export function CategoryCard({ c, fromX, delay }: { c: Category; fromX: number; delay: number }) {
