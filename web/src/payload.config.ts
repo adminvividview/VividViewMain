@@ -23,7 +23,11 @@ export default buildConfig({
     email: resendAdapter({ apiKey: env.RESEND_API_KEY, defaultFromAddress: env.EMAIL_FROM ?? "", defaultFromName: "Vivid View website" }),
   }),
   editor: lexicalEditor(),
-  db: postgresAdapter({ pool: { connectionString: env.DATABASE_URL ?? "" }, migrationDir: path.join(dir, "cms/migrations") }),
+  // Only the local database follows schema changes by itself; an online one changes through migrations.
+  db: postgresAdapter({
+    push: (env.DATABASE_URL ?? "").includes("@127.0.0.1:"),
+    pool: { connectionString: env.DATABASE_URL ?? "" }, migrationDir: path.join(dir, "cms/migrations"),
+  }),
   graphQL: { disable: true },
   sharp,
   typescript: { outputFile: path.join(dir, "payload-types.ts") },
