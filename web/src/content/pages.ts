@@ -190,7 +190,7 @@ export const pages: PageMeta[] = [
   {
     "path": "/website-development/aakriti",
     "section": "website-development",
-    "title": "Aakriti - My Framer Site",
+    "title": "Aakriti - The Vivid View",
     "description": "A top-rated full-service digital marketing agency specializing in website development, social media marketing, and more.",
     "ogImage": "https://framerusercontent.com/images/VNfZL4NGZyVHTf1V9C5EVUJtMs.png",
     "h1": "Aakriti"
@@ -198,7 +198,7 @@ export const pages: PageMeta[] = [
   {
     "path": "/website-development/ripple-purple",
     "section": "website-development",
-    "title": "Ripple Purple - My Framer Site",
+    "title": "Ripple Purple - The Vivid View",
     "description": "A top-rated full-service digital marketing agency specializing in website development, social media marketing, and more.",
     "ogImage": "https://framerusercontent.com/images/VNfZL4NGZyVHTf1V9C5EVUJtMs.png",
     "h1": "Ripple Purple"
@@ -206,7 +206,7 @@ export const pages: PageMeta[] = [
   {
     "path": "/website-development/how-can-designers-prepare-for-the-future",
     "section": "website-development",
-    "title": "The Good Binge - My Framer Site",
+    "title": "The Good Binge - The Vivid View",
     "description": "A top-rated full-service digital marketing agency specializing in website development, social media marketing, and more.",
     "ogImage": "https://framerusercontent.com/images/VNfZL4NGZyVHTf1V9C5EVUJtMs.png",
     "h1": "The Good Binge"
@@ -214,7 +214,7 @@ export const pages: PageMeta[] = [
   {
     "path": "/website-development/dekanhaus",
     "section": "website-development",
-    "title": "Dekanhaus - My Framer Site",
+    "title": "Dekanhaus - The Vivid View",
     "description": "A top-rated full-service digital marketing agency specializing in website development, social media marketing, and more.",
     "ogImage": "https://framerusercontent.com/images/VNfZL4NGZyVHTf1V9C5EVUJtMs.png",
     "h1": "Dekanhaus"
@@ -222,7 +222,7 @@ export const pages: PageMeta[] = [
   {
     "path": "/website-development/ln-pharmaceuticals",
     "section": "website-development",
-    "title": "LN PHARMACEUTICALS - My Framer Site",
+    "title": "LN PHARMACEUTICALS - The Vivid View",
     "description": "A top-rated full-service digital marketing agency specializing in website development, social media marketing, and more.",
     "ogImage": "https://framerusercontent.com/images/VNfZL4NGZyVHTf1V9C5EVUJtMs.png",
     "h1": "LN PHARMACEUTICALS"

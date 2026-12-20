@@ -9,9 +9,11 @@
     "lint": "eslint",
     "dev:cms": "node scripts/with-db.mjs next dev -p 3123",
     "cms:import": "node scripts/with-db.mjs payload run scripts/import-framer.ts",
+    "media:upload": "payload run scripts/upload-media.ts",
     "cms:types": "payload generate:types && payload generate:importmap"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "@payloadcms/db-postgres": "^3.97.0",
     "@payloadcms/email-resend": "^3.97.0",
     "@payloadcms/next": "^3.97.0",
@@ -48,5 +50,8 @@
     "tsx": "^4.23.16",
     "typescript": "^5"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "happy-dom": "^21.0.4"
+  }
 }

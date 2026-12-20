@@ -4,7 +4,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 
 /** Dev-only server for ../media-archive. In production NEXT_PUBLIC_MEDIA_BASE points at the CDN. */
-const ROOT = path.resolve(process.env.MEDIA_ROOT ?? path.join(process.cwd(), "..", "media-archive"));
+const ROOT = path.resolve(/*turbopackIgnore: true*/ process.env.MEDIA_ROOT ?? path.join(process.cwd(), "..", "media-archive"));
 const TYPES: Record<string, string> = {
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".avif": "image/avif",
   ".gif": "image/gif", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".webm": "video/webm", ".json": "application/json",

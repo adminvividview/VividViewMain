@@ -26,7 +26,9 @@ export default buildConfig({
   // Only the local database follows schema changes by itself; an online one changes through migrations.
   db: postgresAdapter({
     push: (env.DATABASE_URL ?? "").includes("@127.0.0.1:"),
-    pool: { connectionString: env.DATABASE_URL ?? "" }, migrationDir: path.join(dir, "cms/migrations"),
+    // Hosts run many small copies of the site at once: few connections each, released quickly.
+    pool: { connectionString: env.DATABASE_URL ?? "", max: 4, idleTimeoutMillis: 10_000 },
+    migrationDir: path.join(dir, "cms/migrations"),
   }),
   graphQL: { disable: true },
   sharp,
@@ -35,12 +37,14 @@ export default buildConfig({
     // Cloudflare R2 (S3 compatible). Until R2_BUCKET is set, uploads stay on local disk.
     s3Storage({
       enabled: Boolean(env.R2_BUCKET),
+      alwaysInsertFields: true, // same database columns with and without R2
       bucket: env.R2_BUCKET ?? "",
-      collections: { media: { disablePayloadAccessControl: true, generateFileURL: ({ filename }) => `${env.R2_PUBLIC_URL}/${encodeURIComponent(filename)}` } },
+      collections: { media: { disablePayloadAccessControl: true, generateFileURL: ({ filename, prefix }) => [env.R2_PUBLIC_URL?.replace(/\/$/, ""), prefix, encodeURIComponent(filename)].filter(Boolean).join("/") } },
       clientUploads: true, // straight from browser to R2: hosts cap request bodies, videos are bigger
       config: {
         endpoint: env.R2_ENDPOINT,
         region: "auto",
+        requestChecksumCalculation: "WHEN_REQUIRED", // otherwise upload links carry a checksum R2 rejects
         credentials: { accessKeyId: env.R2_ACCESS_KEY_ID ?? "", secretAccessKey: env.R2_SECRET_ACCESS_KEY ?? "" },
       },
     }),

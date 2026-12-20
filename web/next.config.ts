@@ -12,6 +12,17 @@ const nextConfig: NextConfig = {
       "*.{glsl,vert,frag}": { loaders: ["raw-loader"], as: "*.js" },
     },
   },
+  poweredByHeader: false,
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    },
+  ],
   images: {
     // Until media moves to Cloudflare: allow the live Framer CDN for side-by-side comparison
     remotePatterns: [{ protocol: "https", hostname: "framerusercontent.com" }],

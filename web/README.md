@@ -21,19 +21,48 @@ Plain `npm run dev` also works without a database: pages then use the exported J
 
 Enquiries and newsletter sign-ups are saved under Inbox in the CMS.
 
+## Two databases
+
+- `npm run dev:cms` uses the local test database in `../.cms-db`.
+- `npm run dev` uses the online Supabase database from `.env.local`. **Edits there are real.**
+
 ## Going live
 
-Set these on the host:
+The Supabase tables and content are already in place.
 
-| Variable | What it is |
-|---|---|
-| `DATABASE_URL` | Supabase Postgres connection string |
-| `PAYLOAD_SECRET` | Long random string |
-| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | Cloudflare R2, for uploads |
-| `NEXT_PUBLIC_MEDIA_BASE` | Public address of the fixed site media |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Resend account, for enquiry emails and password resets |
-| `CONTACT_WEBHOOK_URL` | Optional: also forward enquiries to this address |
+1. **First account.** Run `npm run dev`, open http://localhost:3000/admin and create it *before* deploying.
+   Until one exists, anyone who opens `/admin` can create it.
+2. **Cloudflare R2.** Create a bucket with a public address (a custom domain such as `media.thevividview.in`),
+   add this CORS policy to it, and fill in the five `R2_*` values in `.env.local`:
 
-Then run `npx payload migrate` once to create the tables, import the content, and open `/admin`
-**immediately** to create the first account: until one exists, anyone who opens it can.
-After changing collections, run `npx payload migrate:create` and commit the result.
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://thevividview.in", "https://www.thevividview.in", "http://localhost:3000"],
+       "AllowedMethods": ["GET", "HEAD", "PUT"],
+       "AllowedHeaders": ["content-type", "if-none-match"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+   Then run `npm run media:upload`. It can be run again safely.
+3. **Vercel.** Import the GitHub repo, set **Root Directory** to `web`, and add these variables:
+
+   | Variable | What it is |
+   |---|---|
+   | `DATABASE_URL` | Supabase connection string, with port **6543** (as in `.env.local`) |
+   | `PAYLOAD_SECRET` | Same value as in `.env.local` |
+   | `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | Cloudflare R2 |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | Optional: enquiry emails and password resets |
+   | `CONTACT_WEBHOOK_URL` | Optional: also forward enquiries to this address |
+
+   Uploads from the CMS only work on addresses listed in the CORS policy, so not on `*.vercel.app` unless added.
+
+The CMS is at `/admin` on the same domain as the site.
+
+## Changing the CMS fields
+
+Run `npm run cms:types`, then `npx payload migrate:create`, then `npx payload migrate`, and commit the result.
+A migration that adds a table must also run `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` on it, so
+Supabase's public API cannot read it.
