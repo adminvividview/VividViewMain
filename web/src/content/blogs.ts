@@ -32,8 +32,6 @@ export const BLOGS: Blog[] = (raw as Raw[]).map((b) => ({
   filter: (b.filter as Blog["filter"]) ?? "a",
 }));
 
-export const blogBySlug = (slug: string) => BLOGS.find((b) => b.slug === slug);
-
 /** Framer date format used on the cards: M/D/YY (UTC). */
 export function blogDate(ms: number) {
   const d = new Date(ms);

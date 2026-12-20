@@ -12,3 +12,6 @@
 .DS_Store
 Thumbs.db
 node_modules/
+
+# Local CMS database
+/.cms-db/

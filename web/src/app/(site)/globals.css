@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "../../styles/fonts.css";
+@import "lenis/dist/lenis.css";
+
+/* Framer breakpoints: phone < 810, tablet 810–1199, desktop ≥ 1200, wide ≥ 1440 */
+@theme {
+  --breakpoint-tablet: 810px;
+  --breakpoint-desktop: 1200px;
+  --breakpoint-wide: 1440px;
+
+  --font-sans: "Inter", "Inter Placeholder", sans-serif;
+  --font-display: "Inter Display", "Inter Display Placeholder", sans-serif;
+  --font-glacial: "Glacial Indifference Bold", "Glacial Indifference Bold Placeholder", sans-serif;
+  --font-work: "Work Sans", "Work Sans Placeholder", sans-serif;
+  --font-mono: "Fragment Mono", monospace;
+
+  /* Framer colour tokens */
+  --color-forest: #002408;
+  --color-lime: #c9e265;
+  --color-sun: #ffde59;
+  --color-crimson: #b8293d;
+  --color-line: #dedede;
+  --color-ink: #080808;
+}
+
+html, body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-display);
+  background-color: var(--color-forest);
+  color: #fff;
+}
+
+@layer base {
+  a { color: inherit; }
+}
+
+/* Framer Ticker loop: list is rendered twice; --loop is one copy's width. */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--loop)); }
+}
+
+@keyframes ticker-r { from { transform: translateX(calc(var(--loop) * -1)); } to { transform: translateX(0); } }

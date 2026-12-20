@@ -1,8 +1,8 @@
 import data from "./cms/projects.json";
 
 /**
- * Project data migrated from the Framer CMS (scripts/build-cms.py).
- * TODO(CMS): replace this module with queries against the new CMS; keep the shape.
+ * Project data exported from the Framer CMS (scripts/build-cms.py): import source and
+ * no-database fallback. The site reads projects through src/lib/cms.ts.
  */
 export type CmsImage = { src: string; alt?: string; width?: number; height?: number };
 /** Framer compact rich text: [1, ...nodes]; node = [4, tag, attrs, ...children] | [5, text] */
@@ -28,20 +28,11 @@ export type Project = {
   overview: RichText;
   goals: RichText;
   challenges: RichText;
-  nextId: string | null;
 };
 
 export type Section = "branding" | "digital-marketing" | "media-production" | "website-development";
 
-const projects = data as Project[];
-
-export function projectsIn(section: Section): Project[] {
-  return projects.filter((p) => p.section === section);
-}
-
-export function projectBySlug(section: Section, slug: string): Project | undefined {
-  return projects.find((p) => p.section === section && p.slug === slug);
-}
+export const PROJECTS = data as unknown as Project[];
 
 /** A filter tab: label as shown on the live site, and the CMS Filter value it selects (null = All). */
 export type Tab = { label: string; filter: string | null };

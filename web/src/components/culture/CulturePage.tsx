@@ -2,15 +2,15 @@
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { CULTURE, type CultureEvent } from "@/content/culture";
+import type { CultureEvent } from "@/content/culture";
 import { media } from "@/lib/media";
 
 const nav = "font-display text-[20px] font-medium leading-6 text-white";
 
-export function CulturePage({ e }: { e: CultureEvent }) {
-  const i = CULTURE.findIndex((x) => x.id === e.id);
-  const prev = CULTURE[i - 1];
-  const next = CULTURE[i + 1];
+export function CulturePage({ e, events }: { e: CultureEvent; events: CultureEvent[] }) {
+  const i = events.findIndex((x) => x.id === e.id);
+  const prev = events[i - 1];
+  const next = events[i + 1];
   return (
     <main className="w-full bg-forest px-5 pb-20 pt-20 desktop:px-[60px]">
       <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-2.5">

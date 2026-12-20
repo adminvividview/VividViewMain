@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { Appear } from "@/components/motion/Appear";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { BLOGS, blogDate, type Blog } from "@/content/blogs";
+import { blogDate, type Blog } from "@/content/blogs";
+import { getPosts } from "@/lib/cms";
 import { media } from "@/lib/media";
 
 const meta = "font-display text-[16px] font-medium leading-[1.4] text-white";
@@ -60,10 +61,11 @@ function LatestCard({ b, i }: { b: Blog; i: number }) {
 
 const sectionTitle = "font-display text-[40px] font-bold uppercase leading-none tracking-[-1px] text-lime tablet:text-[48px]";
 
-export function BlogsIndex() {
-  const main = BLOGS.find((b) => b.filter === "main");
-  const featured = BLOGS.filter((b) => b.filter === "f");
-  const latest = BLOGS.filter((b) => b.filter === "a");
+export async function BlogsIndex() {
+  const posts = await getPosts();
+  const main = posts.find((b) => b.filter === "main");
+  const featured = posts.filter((b) => b.filter === "f");
+  const latest = posts.filter((b) => b.filter === "a");
 
   return (
     <main className="w-full bg-forest px-5 pb-20 pt-20 tablet:px-10 desktop:px-[60px]">

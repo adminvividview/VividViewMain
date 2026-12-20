@@ -13,6 +13,7 @@ const FOLDER: Record<string, string> = {
 
 /** media("https://framerusercontent.com/images/abc.jpg?scale-down-to=1024") → "/media/images/abc.jpg" */
 export function media(src: string): string {
+  if (src.startsWith("/api/media/")) return src; // uploaded through the CMS, stored locally
   if (!src.startsWith("http")) return `${BASE}/${src.replace(/^\//, "")}`;
   const url = new URL(src);
   if (url.hostname !== "framerusercontent.com") return src;

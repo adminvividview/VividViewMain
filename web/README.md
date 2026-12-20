@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vivid View website
 
-## Getting Started
+Next.js site with a Payload CMS at `/admin`.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev:cms      # site + CMS on http://localhost:3123, with a local database in ../.cms-db
+npm run cms:import   # once, on an empty database: loads the content exported from Framer
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Plain `npm run dev` also works without a database: pages then use the exported JSON in `src/content/cms`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How content flows
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/cms/collections.ts`: what editors can edit. After changing it, run `npm run cms:types`.
+- `src/lib/cms.ts`: every content read of the public site.
+- Publishing in the CMS refreshes the site straight away. Drafts are only visible in the CMS.
 
-## Learn More
+## Going live
 
-To learn more about Next.js, take a look at the following resources:
+Set these on the host:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | What it is |
+|---|---|
+| `DATABASE_URL` | Supabase Postgres connection string |
+| `PAYLOAD_SECRET` | Long random string |
+| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | Cloudflare R2, for uploads |
+| `NEXT_PUBLIC_MEDIA_BASE` | Public address of the fixed site media |
+| `CONTACT_WEBHOOK_URL` | Where Let's Talk enquiries are sent |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Then run `npx payload migrate` once to create the tables, import the content, and open `/admin`
+**immediately** to create the first account: until one exists, anyone who opens it can.
+After changing collections, run `npx payload migrate:create` and commit the result.

@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { projectBySlug, type Section } from "@/content/projects";
+import type { Section } from "@/content/projects";
+import { getProjects } from "@/lib/cms";
 import { ProjectDetail } from "./ProjectDetail";
 
 async function Resolve({ section, params }: { section: Section; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const project = projectBySlug(section, slug);
+  const project = (await getProjects(section)).find((p) => p.slug === slug);
   if (!project) notFound();
   return <ProjectDetail p={project} />;
 }

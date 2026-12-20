@@ -1,11 +1,12 @@
 import { Appear } from "@/components/motion/Appear";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { LISTINGS, projectsIn, type Section } from "@/content/projects";
+import { LISTINGS, type Section } from "@/content/projects";
+import { getProjects } from "@/lib/cms";
 import { ProjectStack } from "./ProjectStack";
 
 /** Shared layout of /branding, /digital-marketing, /media-production, /website-development. */
-export function CategoryListing({ section }: { section: Section }) {
+export async function CategoryListing({ section }: { section: Section }) {
   const l = LISTINGS[section];
   return (
     <main className="relative flex w-full flex-col items-start gap-16 bg-ink pt-[60px] tablet:gap-0">
@@ -24,7 +25,7 @@ export function CategoryListing({ section }: { section: Section }) {
           </h6>
         </div>
       </header>
-      <ProjectStack projects={projectsIn(section)} tabs={l.tabs} tabletTabs={l.tabletTabs} phoneTabs={l.phoneTabs} />
+      <ProjectStack projects={await getProjects(section)} tabs={l.tabs} tabletTabs={l.tabletTabs} phoneTabs={l.phoneTabs} />
       <WhatsAppButton />
     </main>
   );
