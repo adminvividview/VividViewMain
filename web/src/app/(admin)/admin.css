@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "../../styles/fonts.css";
+
+@theme {
+  --font-sans: "Inter", "Inter Placeholder", system-ui, sans-serif;
+  --color-forest: #002408;
+  --color-lime: #c9e265;
+}
+
+body { margin: 0; font-family: var(--font-sans); background: #f6f6f4; color: #1c1c1c; -webkit-font-smoothing: antialiased; }
+
+/* Rich text editor */
+.rte { outline: none; min-height: 7rem; line-height: 1.55; }
+.rte p { margin: 0 0 .6em; }
+.rte h2, .rte h3, .rte h4, .rte h5 { margin: .8em 0 .4em; font-weight: 600; }
+.rte h2 { font-size: 1.35em; } .rte h3 { font-size: 1.2em; } .rte h4, .rte h5 { font-size: 1.05em; }
+.rte ul, .rte ol { margin: 0 0 .6em; padding-left: 1.4em; }
+.rte ul { list-style: disc; } .rte ol { list-style: decimal; }
+.rte li > p { margin: 0; }
+.rte a { color: #0a6b2a; text-decoration: underline; }
+.rte img { max-width: 100%; height: auto; border-radius: 6px; margin: .4em 0; }
+.rte:empty::before { content: attr(data-placeholder); color: #9a9a9a; }

@@ -1,61 +1,50 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { getPayload } from "payload";
-import config from "@payload-config";
-import { fromLexical } from "@/cms/richText";
-import { CMS_TAG } from "@/cms/shared";
+import { draftMode } from "next/headers";
+import { connected, sql } from "@/server/db";
 import { BLOGS, type Blog } from "@/content/blogs";
 import { CULTURE, type CultureEvent } from "@/content/culture";
 import { pages } from "@/content/pages";
 import { CLIENT_LOGOS } from "@/content/clientLogos";
 import { CONTENT, type Content, type PageKey } from "@/content/site-content";
 import { PROJECTS, type Project, type Section } from "@/content/projects";
-import type { Media } from "@/payload-types";
+import type { ItemKind } from "@/server/schema";
 
 /**
- * Every content read of the public site. With DATABASE_URL set it reads Payload, otherwise the
- * JSON exported from Framer (src/content/cms), so the site also runs without a database.
- * Results stay cached until an editor publishes (see refreshAfterChange in src/cms/shared.ts).
+ * Every content read of the public site. With DATABASE_URL set it reads the CMS tables (cms_*),
+ * otherwise the JSON exported from Framer (src/content/cms), so the site also runs without a database.
+ * Visitors get the published version; the CMS preview (Next draft mode) gets the drafts.
+ * Results stay cached until something is published (the CMS calls revalidateTag(CMS_TAG)).
  */
-const connected = Boolean(process.env.DATABASE_URL);
-const published = { _status: { equals: "published" } } as const;
-const all = { where: published, sort: "_order", limit: 0, pagination: false, depth: 1 } as const;
+export const CMS_TAG = "cms";
 
-type Ref = number | Media | null | undefined;
-type Img = { src: string; alt?: string; width: number; height: number };
+type Row = { id: number; data: Record<string, unknown> };
 
-const img = (m: Ref): Img | null =>
-  m && typeof m === "object" && m.url ? { src: m.url, alt: m.alt ?? undefined, width: m.width ?? 0, height: m.height ?? 0 } : null;
-const imgs = (l: Ref[] | null | undefined) => (l ?? []).map(img).filter((x): x is Img => x !== null);
+async function items(kind: ItemKind): Promise<Row[]> {
+  const draft = (await draftMode()).isEnabled;
+  const rows = await sql<{ id: number; draft: Record<string, unknown>; published: Record<string, unknown> | null }[]>`
+    SELECT id, draft, published FROM cms_items WHERE kind = ${kind} ORDER BY position, id`;
+  return rows.flatMap((r) => {
+    const data = draft ? r.draft : r.published;
+    return data ? [{ id: r.id, data }] : [];
+  });
+}
+
+async function page(key: string): Promise<Record<string, unknown> | null> {
+  const draft = (await draftMode()).isEnabled;
+  const [r] = await sql<{ draft: Record<string, unknown>; published: Record<string, unknown> | null }[]>`
+    SELECT draft, published FROM cms_pages WHERE key = ${key}`;
+  return (r && (draft ? r.draft : r.published)) ?? null;
+}
+
+const as = <T,>(r: Row) => ({ ...r.data, id: String(r.id) }) as T;
 
 export async function getProjects(section: Section): Promise<Project[]> {
   "use cache";
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!connected) return PROJECTS.filter((p) => p.section === section);
-  const payload = await getPayload({ config });
-  const { docs } = await payload.find({ collection: "projects", ...all, where: { and: [published, { section: { equals: section } }] } });
-  return docs.map((d) => ({
-    id: String(d.id),
-    section,
-    slug: d.slug,
-    title: d.title,
-    category: d.category ?? "",
-    industry: d.industry ?? "",
-    filter: typeof d.filter === "object" ? (d.filter?.name ?? null) : null,
-    year: d.year ?? null,
-    link: d.link ?? null,
-    heroImage: img(d.heroImage),
-    mobileImage: img(d.mobileImage),
-    logo: img(d.logo),
-    designSystem: img(d.designSystem),
-    typography: img(d.typography),
-    gallery: imgs(d.gallery),
-    videos: imgs(d.videos).map((v) => v.src),
-    overview: fromLexical(d.overview),
-    goals: fromLexical(d.goals),
-    challenges: fromLexical(d.challenges),
-  }));
+  return (await items("project")).map((r) => as<Project>(r)).filter((p) => p.section === section);
 }
 
 export async function getPosts(): Promise<Blog[]> {
@@ -63,20 +52,10 @@ export async function getPosts(): Promise<Blog[]> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!connected) return BLOGS;
-  const payload = await getPayload({ config });
-  const { docs } = await payload.find({ collection: "posts", ...all });
-  return docs.map((d) => ({
-    id: String(d.id),
-    slug: d.slug,
-    title: d.title,
-    image: img(d.image),
-    author: d.author ?? "",
-    date: Date.parse(d.date),
-    description: d.description ?? "",
-    content: fromLexical(d.content),
-    content2: fromLexical(d.content2),
-    filter: ({ main: "main", featured: "f", latest: "a" } as const)[d.placement],
-  }));
+  return (await items("post")).map((r) => {
+    const b = as<Blog & { date: unknown }>(r);
+    return { ...b, date: Date.parse(String(b.date)) };
+  });
 }
 
 export async function getCulture(): Promise<CultureEvent[]> {
@@ -84,34 +63,37 @@ export async function getCulture(): Promise<CultureEvent[]> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!connected) return CULTURE;
-  const payload = await getPayload({ config });
-  const { docs } = await payload.find({ collection: "culture", ...all });
-  return docs.map((d) => ({ id: String(d.id), slug: d.slug, name: d.name, content: fromLexical(d.content), images: imgs(d.images) }));
+  return (await items("culture")).map((r) => as<CultureEvent>(r));
 }
 
-/** Payload data → the shape of the original content: media to { src }, Lexical to compact rich text. */
-function shape(def: unknown, v: unknown): unknown {
-  if (Array.isArray(def)) {
-    if (def[0] === 1) return fromLexical(v);
-    return (Array.isArray(v) ? v : []).map((row) => shape(def[0], row)).filter((row) => row !== null);
-  }
-  if (v && typeof v === "object" && "url" in v && "mimeType" in v) return img(v as Media);
-  if (v && typeof v === "object" && "name" in v && typeof def === "string") return v.name; // project filter
-  if (def && typeof def === "object" && !("src" in def)) return Object.fromEntries(Object.entries(def).map(([k, d]) => [k, shape(d, (v as Record<string, unknown> | null)?.[k])]));
-  if (def === null || typeof def === "object") return typeof v === "number" && def === null ? v : null;
-  return v ?? (typeof def === "string" ? "" : def);
-}
-
-/** Content of a fixed page (or the site settings). */
+/** Content of a fixed page (or the site settings). Never published yet: the original content. */
 export async function getPage<K extends PageKey>(key: K): Promise<Content[K]> {
   "use cache";
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!connected) return CONTENT[key];
-  const payload = await getPayload({ config });
-  const doc = await payload.findGlobal({ slug: key as "home", depth: 1 });
-  // Never saved yet: keep showing the original content.
-  return doc.createdAt ? (shape(CONTENT[key], doc) as Content[K]) : CONTENT[key];
+  return ((await page(key)) as Content[K] | null) ?? CONTENT[key];
+}
+
+/** A page built from sections in the CMS. */
+export type CustomPage = { id: string; title: string; slug: string; description?: string; theme?: string; sections: unknown[]; seo?: SeoData };
+
+export async function getCustomPages(): Promise<CustomPage[]> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  cacheLife("max");
+  if (!connected) return [];
+  return (await items("custom")).map((r) => as<CustomPage>(r));
+}
+
+/** Extra sections added below the original content of a fixed page. */
+export async function getSections(key: PageKey): Promise<unknown[]> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  cacheLife("max");
+  if (!connected) return [];
+  const p = (await page(key)) as { sections?: unknown[] } | null;
+  return Array.isArray(p?.sections) ? p.sections : [];
 }
 
 export type ClientLogo = { name: string; src: string; bg: string; w: number; h: number; contain: boolean };
@@ -121,23 +103,19 @@ export async function getClientLogos(): Promise<ClientLogo[]> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!connected) return [...CLIENT_LOGOS];
-  const payload = await getPayload({ config });
-  const doc = await payload.findGlobal({ slug: "who", depth: 1 });
-  if (!doc.createdAt) return [...CLIENT_LOGOS];
-  return (doc.clients ?? []).flatMap((c) => {
-    const logo = img(c.logo);
-    return logo ? [{ name: c.name, src: logo.src, bg: c.bg, w: c.w, h: c.h, contain: Boolean(c.contain) }] : [];
-  });
+  const who = (await page("who")) as { clients?: (Omit<ClientLogo, "src"> & { logo: { src: string } | null })[] } | null;
+  if (!who?.clients) return [...CLIENT_LOGOS];
+  return who.clients.flatMap(({ logo, ...c }) => (logo ? [{ ...c, src: logo.src }] : []));
 }
 
 export type Seo = { path: string; title: string; description: string; ogImage: string };
-type SeoGroup = { title?: string | null; description?: string | null; image?: Ref } | undefined;
+type SeoData = { title?: string; description?: string; image?: { src: string } | null } | undefined;
 
-const seoRow = (path: string, seo: SeoGroup, name = "", text = ""): Seo => ({
+const seoRow = (path: string, seo: SeoData, name = "", text = ""): Seo => ({
   path,
   title: seo?.title || `${name} - The Vivid View`,
   description: seo?.description || text,
-  ogImage: img(seo?.image)?.src ?? "",
+  ogImage: seo?.image?.src ?? "",
 });
 
 /** Title, description and share image of every page (drives <head> and the sitemap). */
@@ -146,17 +124,13 @@ export async function getSeo(): Promise<Seo[]> {
   cacheTag(CMS_TAG);
   cacheLife("max");
   if (!connected) return pages;
-  const payload = await getPayload({ config });
-  const [fixed, projects, posts, culture] = await Promise.all([
-    payload.find({ collection: "page-seo", limit: 0, pagination: false, depth: 1, sort: "id" }),
-    payload.find({ collection: "projects", ...all, select: { slug: true, section: true, title: true, seo: true } }),
-    payload.find({ collection: "posts", ...all, select: { slug: true, title: true, description: true, seo: true } }),
-    payload.find({ collection: "culture", ...all, select: { slug: true, name: true, seo: true } }),
-  ]);
+  const [fixed, projects, posts, culture, custom] = await Promise.all([page("seo"), items("project"), items("post"), items("culture"), items("custom")]);
+  const d = (r: Row) => r.data as { slug: string; section?: string; title?: string; name?: string; description?: string; seo?: SeoData };
   return [
-    ...fixed.docs.map((d) => seoRow(d.path, d.seo)),
-    ...projects.docs.map((d) => seoRow(`/${d.section}/${d.slug}`, d.seo, d.title)),
-    ...posts.docs.map((d) => seoRow(`/blogs/${d.slug}`, d.seo, d.title, d.description ?? "")),
-    ...culture.docs.map((d) => seoRow(`/company-culture/${d.slug}`, d.seo, d.name)),
+    ...(((fixed as { pages?: (SeoData & { path: string })[] } | null)?.pages ?? []).map((p) => seoRow(p.path, p))),
+    ...projects.map(d).map((p) => seoRow(`/${p.section}/${p.slug}`, p.seo, p.title)),
+    ...posts.map(d).map((p) => seoRow(`/blogs/${p.slug}`, p.seo, p.title, p.description ?? "")),
+    ...culture.map(d).map((p) => seoRow(`/company-culture/${p.slug}`, p.seo, p.name)),
+    ...custom.map(d).map((p) => seoRow(`/${p.slug}`, p.seo, p.title, p.description ?? "")),
   ];
 }

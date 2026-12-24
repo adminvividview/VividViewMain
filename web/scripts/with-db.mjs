@@ -1,5 +1,5 @@
 // Runs a command against a local Postgres (PGlite) stored in ../.cms-db, no install needed.
-// Usage: node scripts/with-db.mjs <command...>   Reuses the database if another command already started it.
+// Usage: node scripts/with-db.mjs <command...>   (CMS_DB_DIR picks another folder, for a throwaway test database.)   Reuses the database if another command already started it.
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import net from "node:net";
@@ -13,12 +13,15 @@ const running = await new Promise((r) => {
 });
 let db, server;
 if (!running) {
-  mkdirSync("../.cms-db", { recursive: true });
-  db = await PGlite.create("../.cms-db");
+  const dir = process.env.CMS_DB_DIR ?? "../.cms-db";
+  mkdirSync(dir, { recursive: true });
+  db = await PGlite.create(dir);
   server = new PGLiteSocketServer({ db, port, host: "127.0.0.1", maxConnections: 50 });
   await server.start();
 }
-const env = { ...process.env, DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${port}/postgres`, PAYLOAD_SECRET: process.env.PAYLOAD_SECRET ?? "local-development-only", CMS_MEDIA_DIR: "../media-archive/cms", R2_BUCKET: "" };
+const env = { ...process.env, DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${port}/postgres`, CMS_MEDIA_DIR: process.env.CMS_MEDIA_DIR_LOCAL ?? "../media-archive/cms", DB_POOL_MAX: "1" };
+// Uploads stay on this computer, unless WITH_R2=1 lets the test use the R2 bucket from .env.local.
+if (!process.env.WITH_R2) env.R2_BUCKET = "";
 const child = spawn(process.argv.slice(2).join(" "), { stdio: "inherit", shell: true, env });
 const stop = async (code) => { await server?.stop(); await db?.close(); process.exit(code ?? 0); };
 child.on("exit", stop);

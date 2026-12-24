@@ -8,6 +8,6 @@ export const metadata: Metadata = {
   title: "Vivid View - Branding and Digital Marketing Agency ...",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <SiteShell>{children}</SiteShell>;
 }

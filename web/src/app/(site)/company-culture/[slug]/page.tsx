@@ -5,7 +5,8 @@ import { getCulture, getPage } from "@/lib/cms";
 import { metaFor } from "@/lib/metadata";
 
 export async function generateStaticParams() {
-  return (await getCulture()).map((e) => ({ slug: e.slug }));
+  const list = (await getCulture()).map((e) => ({ slug: e.slug }));
+  return list.length ? list : [{ slug: "_none" }]; // Cache Components needs one; it 404s
 }
 
 export async function generateMetadata({ params }: PageProps<"/company-culture/[slug]">) {

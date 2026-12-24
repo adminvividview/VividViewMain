@@ -5,7 +5,8 @@ import { getPage, getPosts } from "@/lib/cms";
 import { metaFor } from "@/lib/metadata";
 
 export async function generateStaticParams() {
-  return (await getPosts()).map((b) => ({ slug: b.slug }));
+  const list = (await getPosts()).map((b) => ({ slug: b.slug }));
+  return list.length ? list : [{ slug: "_none" }]; // Cache Components needs one; it 404s
 }
 
 export async function generateMetadata({ params }: PageProps<"/blogs/[slug]">) {

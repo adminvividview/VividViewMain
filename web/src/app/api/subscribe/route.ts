@@ -1,18 +1,14 @@
 import { NextResponse } from "next/server";
-import { getPayload } from "payload";
-import config from "@payload-config";
+import { connected, sql } from "@/server/db";
 
-/** Newsletter sign-ups, saved in the CMS (Inbox > Newsletter subscribers). */
+/** Newsletter sign-ups, saved in the CMS (Inbox > Newsletter). */
 export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const email = String(form?.get("email") ?? "").trim().toLowerCase();
   if (form?.get("website")) return NextResponse.json({ ok: true }); // honeypot
   if (email.length > 254 || !/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({ ok: false }, { status: 400 });
-  if (!process.env.DATABASE_URL) return NextResponse.json({ ok: false }, { status: 503 });
-
-  const payload = await getPayload({ config });
-  const known = await payload.count({ collection: "subscribers", where: { email: { equals: email } } });
+  if (!connected) return NextResponse.json({ ok: false }, { status: 503 });
   // Same answer either way, so nobody can test whether an address is subscribed.
-  if (!known.totalDocs) await payload.create({ collection: "subscribers", data: { email } });
+  await sql`INSERT INTO cms_subscribers (email) VALUES (${email}) ON CONFLICT (email) DO NOTHING`;
   return NextResponse.json({ ok: true });
 }

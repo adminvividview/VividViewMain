@@ -3,7 +3,8 @@ import { getProjects } from "@/lib/cms";
 import { metaFor } from "@/lib/metadata";
 
 export async function generateStaticParams() {
-  return (await getProjects("branding")).map((p) => ({ slug: p.slug }));
+  const list = (await getProjects("branding")).map((p) => ({ slug: p.slug }));
+  return list.length ? list : [{ slug: "_none" }]; // Cache Components needs one; it 404s
 }
 
 export async function generateMetadata({ params }: PageProps<"/branding/[slug]">) {

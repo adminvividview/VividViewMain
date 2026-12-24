@@ -1,3 +1,4 @@
+import { ExtraSections } from "@/components/blocks/ExtraSections";
 import { CategoryCard } from "@/components/our-work/CategoryCard";
 import { LottieIcon } from "@/components/LottieIcon";
 import { Appear } from "@/components/motion/Appear";
@@ -59,6 +60,7 @@ export default async function OurWork() {
           ))}
         </div>
       </section>
+      <div className="w-full"><ExtraSections page="our-work" /></div>
       <WhatsAppButton />
     </main>
   );
